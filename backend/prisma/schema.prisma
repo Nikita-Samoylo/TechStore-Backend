@@ -1,0 +1,67 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model User {
+  id           Int        @id @default(autoincrement())
+  email        String     @unique
+  passwordHash String     @map("password_hash")
+  role         Role       @default(CUSTOMER)
+  createdAt    DateTime   @default(now()) @map("created_at")
+  cart         Cart?
+  
+  @@map("users")
+}
+
+enum Role {
+  CUSTOMER
+  ADMIN
+}
+
+model Product {
+  id            Int        @id @default(autoincrement())
+  title         String
+  description   String     @db.Text
+  price         Float
+  rating        Float      @default(0)
+  images        Json       // Массив URL картинок
+  stockQuantity Int        @map("stock_quantity")
+  createdAt     DateTime   @default(now()) @map("created_at")
+  cartItems     CartItem[]
+  
+  @@map("products")
+}
+
+model Cart {
+  id        Int        @id @default(autoincrement())
+  userId    Int        @unique @map("user_id")
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items     CartItem[]
+  createdAt DateTime   @default(now()) @map("created_at")
+  
+  @@map("carts")
+}
+
+model CartItem {
+  id        Int     @id @default(autoincrement())
+  cartId    Int     @map("cart_id")
+  cart      Cart    @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  productId Int     @map("product_id")
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  quantity  Int     @default(1)
+  
+  @@map("cart_items")
+}
+
+model PromoCode {
+  id                 Int     @id @default(autoincrement())
+  code               String  @unique
+  discountPercentage Float   @map("discount_percentage")
+  isActive           Boolean @default(true) @map("is_active")
+  
+  @@map("promo_codes")
+}
