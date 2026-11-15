@@ -1,5 +1,7 @@
 import express, { Request, Response } from 'express';
 import cors from 'cors';
+import swaggerUi from 'swagger-ui-express';
+import { swaggerDocument } from './config/swagger';
 import authRoutes from './modules/auth/auth.routes';
 import promoRoutes from './modules/promo/promo.routes';
 import cartRoutes from './modules/cart/cart.routes';
@@ -12,6 +14,7 @@ app.use(cors());
 app.use(express.json());
 app.use('/api/auth', authRoutes);
 app.use('/api/cart', promoRoutes); 
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 app.use('/api/cart', cartRoutes);
 app.use('/api/products', productRoutes);
 
