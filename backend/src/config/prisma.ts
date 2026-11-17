@@ -1,14 +1,27 @@
 import { PrismaClient } from '@prisma/client';
 import { PrismaMariaDb } from '@prisma/adapter-mariadb';
+import dotenv from 'dotenv';
+
+dotenv.config();
+
+const connectionString = process.env.DATABASE_URL;
+if (!connectionString) {
+  throw new Error('DATABASE_URL environment variable is not set');
+}
+
+const url = new URL(connectionString);
+const isTiDB = url.hostname.includes('tidbcloud.com');
 
 const adapter = new PrismaMariaDb({
-  host: '127.0.0.1',
-  port: 3306,
-  user: 'root',
-  password: 'rootpassword',
-  database: 'techstore_db',
+  host: url.hostname,
+  port: Number(url.port) || 4000,
+  user: decodeURIComponent(url.username),
+  password: decodeURIComponent(url.password),
+  database: url.pathname.replace(/^\//, ''),
   connectionLimit: 5,
-  allowPublicKeyRetrieval: true, 
+  ...(isTiDB
+    ? { ssl: { rejectUnauthorized: true } }
+    : { allowPublicKeyRetrieval: true }),
 });
 
 const prisma = new PrismaClient({ adapter });
