@@ -18,7 +18,10 @@ const adapter = new PrismaMariaDb({
   user: decodeURIComponent(url.username),
   password: decodeURIComponent(url.password),
   database: url.pathname.replace(/^\//, ''),
-  connectionLimit: 5,
+  connectionLimit: 15,       // Увеличили с 5 до 15
+  connectTimeout: 10000,     // Таймаут подключения 10 сек
+  acquireTimeout: 10000,
+  idleTimeout: 60000,
   ...(isTiDB
     ? { ssl: { rejectUnauthorized: true } }
     : { allowPublicKeyRetrieval: true }),

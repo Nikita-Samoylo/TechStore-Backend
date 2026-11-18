@@ -13,7 +13,7 @@ model User {
   role         Role       @default(CUSTOMER)
   createdAt    DateTime   @default(now()) @map("created_at")
   cart         Cart?
-  
+
   @@map("users")
 }
 
@@ -28,11 +28,17 @@ model Product {
   description   String     @db.Text
   price         Float
   rating        Float      @default(0)
-  images        Json       // Массив URL картинок
+  images        Json
   stockQuantity Int        @map("stock_quantity")
   createdAt     DateTime   @default(now()) @map("created_at")
   cartItems     CartItem[]
-  
+
+  // индексы под фильтры/сортировку каталога
+  @@index([price])
+  @@index([rating])
+  @@index([createdAt])
+  @@index([title])
+  @@index([price, title]) // композитный: фильтр по цене + сортировка по title
   @@map("products")
 }
 
@@ -42,7 +48,7 @@ model Cart {
   user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
   items     CartItem[]
   createdAt DateTime   @default(now()) @map("created_at")
-  
+
   @@map("carts")
 }
 
@@ -53,7 +59,7 @@ model CartItem {
   productId Int     @map("product_id")
   product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
   quantity  Int     @default(1)
-  
+
   @@map("cart_items")
 }
 
@@ -62,6 +68,6 @@ model PromoCode {
   code               String  @unique
   discountPercentage Float   @map("discount_percentage")
   isActive           Boolean @default(true) @map("is_active")
-  
+
   @@map("promo_codes")
 }
